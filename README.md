@@ -2,7 +2,7 @@
 
 A browser-based visual editor for SVG `<path>` data. Draw with lines, quadratic and cubic Béziers, drag anchors and control handles, and watch the `d` attribute update as you go. You can also type or paste path data and see it redrawn.
 
-**Live demo:** _deploying_
+**Live demo:** [svg-path-studio.vercel.app](https://svg-path-studio.vercel.app)
 
 ![Path Studio editing a heart-shaped path, with the Bézier handles of the selected point visible and the path data in the inspector](docs/screenshot.png)
 

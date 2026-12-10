@@ -18,6 +18,7 @@ const description =
   "Draw and edit SVG <path> data visually. Lines, quadratic and cubic Béziers, a live two-way synced d attribute, undo/redo, snapping and one-click export.";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://svg-path-studio.vercel.app"),
   title,
   description,
   applicationName: "Path Studio",
