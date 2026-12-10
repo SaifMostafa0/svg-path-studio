@@ -361,9 +361,9 @@ export interface EditResult {
 }
 
 /**
- * Adds a point. If the selection is in an open subpath the new segment is appended to
- * that subpath; otherwise the last open subpath is extended; otherwise a new subpath is
- * started at `at`. The new anchor becomes the selection.
+ * Adds a point, pen-tool style. With an anchor of an open subpath selected, a new
+ * segment is appended to the end of that subpath; with nothing selected (or a closed
+ * subpath selected) a new subpath is started at `at`. The new anchor becomes the selection.
  */
 export function addPoint(
   model: PathModel,
@@ -371,12 +371,8 @@ export function addPoint(
   kind: Exclude<SegmentKind, "arc">,
   selection: AnchorRef | null,
 ): EditResult {
-  let target = -1;
-  if (selection && model.subpaths[selection.subpath] && !model.subpaths[selection.subpath].closed) {
-    target = selection.subpath;
-  } else if (model.subpaths.length > 0 && !model.subpaths[model.subpaths.length - 1].closed) {
-    target = model.subpaths.length - 1;
-  }
+  const selected = selection ? model.subpaths[selection.subpath] : undefined;
+  const target = selection && selected && !selected.closed ? selection.subpath : -1;
 
   if (target === -1) {
     const subpaths = [...model.subpaths, { start: at, segments: [], closed: false }];

@@ -59,9 +59,10 @@ describe("addPoint", () => {
   });
 
   it("creates visibly curved quadratic and cubic segments", () => {
-    const q = addPoint(model("M0 0"), { x: 100, y: 0 }, "quad", null).model;
+    const first = { subpath: 0, index: 0 };
+    const q = addPoint(model("M0 0"), { x: 100, y: 0 }, "quad", first).model;
     expect(q.subpaths[0].segments[0]).toEqual({ kind: "quad", c: { x: 50, y: 25 }, to: { x: 100, y: 0 } });
-    const c = addPoint(model("M0 0"), { x: 90, y: 0 }, "cubic", null).model.subpaths[0].segments[0];
+    const c = addPoint(model("M0 0"), { x: 90, y: 0 }, "cubic", first).model.subpaths[0].segments[0];
     expect(c.kind).toBe("cubic");
     if (c.kind === "cubic") {
       expect(c.c1.x).toBeCloseTo(30);
@@ -74,6 +75,16 @@ describe("addPoint", () => {
     const m = model("M0 0 C0 10 10 10 10 0");
     const seg = addPoint(m, { x: 20, y: 0 }, "cubic", { subpath: 0, index: 1 }).model.subpaths[0].segments[1];
     expect(seg.kind === "cubic" && seg.c1).toEqual({ x: 10, y: -10 });
+  });
+
+  it("starts a new subpath when nothing is selected", () => {
+    const r = addPoint(model("M0 0 L10 0"), { x: 50, y: 50 }, "line", null);
+    expect(d(r.model)).toBe("M0 0 L10 0 M50 50");
+  });
+
+  it("appends to the end even when an inner anchor is selected", () => {
+    const r = addPoint(model("M0 0 L10 0 L20 0"), { x: 30, y: 0 }, "line", { subpath: 0, index: 1 });
+    expect(d(r.model)).toBe("M0 0 L10 0 L20 0 L30 0");
   });
 
   it("starts a new subpath when the target is closed", () => {
