@@ -22,6 +22,8 @@ A browser-based visual editor for SVG `<path>` data. Draw with lines, quadratic 
 
 ## Architecture
 
+For the full walkthrough of the parser, model, undo and view logic, and the trade-offs behind them, see [docs/DESIGN.md](docs/DESIGN.md).
+
 ```
 src/
   lib/                     pure TypeScript, no React or DOM
