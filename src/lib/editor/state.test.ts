@@ -112,3 +112,16 @@ describe("editorReducer", () => {
     expect(displayedPathData(s)).not.toContain("A");
   });
 });
+
+describe("pasting SVG markup", () => {
+  it("imports the path data from pasted markup", () => {
+    const s = run(createEditorState("M0 0", noSnap), { type: "editText", text: '<svg><path d="M1 1 L2 2"/></svg>' });
+    expect(displayedPathData(s)).toBe("M1 1 L2 2");
+    expect(s.draftError).toBeNull();
+  });
+
+  it("reports markup without a path", () => {
+    const s = run(createEditorState("M0 0", noSnap), { type: "editText", text: "<svg></svg>" });
+    expect(s.draftError?.message).toMatch(/No <path/);
+  });
+});

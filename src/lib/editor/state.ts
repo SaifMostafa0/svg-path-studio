@@ -4,6 +4,7 @@ import {
   clampAnchor,
   convertArcsToCubics,
   deleteAnchor,
+  extractPathData,
   getAnchor,
   modelFromPathData,
   moveAnchor,
@@ -206,6 +207,14 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return apply(state, { model: { subpaths: [] }, selection: null });
 
     case "editText": {
+      // Pasted SVG markup is imported in one go rather than treated as typing.
+      if (action.text.trim().startsWith("<")) {
+        const extracted = extractPathData(action.text);
+        if (extracted === null) {
+          return { ...state, draft: action.text, draftError: { message: "No <path d=…> found in the pasted markup", index: 0 } };
+        }
+        return editorReducer(state, { type: "load", d: extracted });
+      }
       const parsed = modelFromPathData(action.text);
       if (!parsed.ok) {
         return { ...state, draft: action.text, draftError: parsed.error };

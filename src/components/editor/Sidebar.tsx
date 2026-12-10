@@ -197,7 +197,7 @@ export function Sidebar({
           rows={7}
           aria-invalid={!!error}
           aria-describedby={error ? errorId : undefined}
-          placeholder="Paste path data such as M10 10 C 20 20, 40 20, 50 10"
+          placeholder="Paste path data such as M10 10 C 20 20, 40 20, 50 10 — or a whole <svg>"
           className={`block w-full resize-y rounded-lg border bg-ink-900 p-3 font-mono text-[12.5px] leading-relaxed text-ink-100 placeholder:text-ink-400 focus:outline-none ${
             error ? "border-danger focus:border-danger" : "border-ink-700 focus:border-accent"
           }`}
@@ -211,7 +211,7 @@ export function Sidebar({
               {error.message}. The canvas shows the last valid path.
             </p>
           ) : (
-            <p className="text-ink-400">Edits here redraw the canvas as you type.</p>
+            <p className="text-ink-400">Edits here redraw the canvas as you type. Pasting SVG markup imports its paths.</p>
           )}
         </div>
         {arcs && (

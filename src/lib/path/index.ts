@@ -11,6 +11,7 @@ export { parsePath } from "./parse";
 export { toAbsolute } from "./normalize";
 export { serializePath, formatNumber, DEFAULT_PRECISION } from "./serialize";
 export { buildSvgMarkup, type SvgStyle } from "./export";
+export { extractPathData } from "./import";
 
 /** Parses any valid path data string straight into an editor model. */
 export function modelFromPathData(d: string): ParseResult<PathModel> {

@@ -10,12 +10,14 @@ import {
   editorReducer,
   type EditorState,
 } from "@/lib/editor/state";
+import { loadPersisted, savePersisted } from "@/lib/editor/persistence";
 import { ARTBOARD, fitView, zoomAt, type Size, type View } from "@/lib/editor/view";
 import { DEFAULT_PATH } from "@/lib/path/examples";
-import { computeBounds, countAnchors, formatNumber, type Point } from "@/lib/path";
+import { computeBounds, countAnchors, formatNumber, pathDataFromModel, type Point } from "@/lib/path";
 
 function initState(): EditorState {
-  return createEditorState(DEFAULT_PATH, DEFAULT_SETTINGS);
+  const saved = typeof window === "undefined" ? null : loadPersisted(window.localStorage);
+  return saved ? createEditorState(saved.d, saved.settings) : createEditorState(DEFAULT_PATH, DEFAULT_SETTINGS);
 }
 
 /** True when keyboard shortcuts should be left to a focused form control. */
@@ -44,6 +46,15 @@ export default function PathEditor() {
     setView((v) => v ?? fitView(ARTBOARD, next));
   }, []);
   const onViewChange = useCallback((v: View) => setView(v), []);
+
+  // Persist geometry and settings (debounced). Four decimals keeps edits lossless
+  // in practice without bloating storage.
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      savePersisted(window.localStorage, { d: pathDataFromModel(model, 4), settings: state.settings });
+    }, 250);
+    return () => window.clearTimeout(id);
+  }, [model, state.settings]);
 
   // Global shortcuts.
   useEffect(() => {
