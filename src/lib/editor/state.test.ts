@@ -125,3 +125,19 @@ describe("pasting SVG markup", () => {
     expect(s.draftError?.message).toMatch(/No <path/);
   });
 });
+
+describe("undo order across mixed edits", () => {
+  it("keeps a typing session and a following paste as separate, chronological steps", () => {
+    let s = run(
+      createEditorState("M0 0", noSnap),
+      { type: "editText", text: "M0 0 L5 5" },
+      { type: "editText", text: '<svg><path d="M9 9 L1 1"/></svg>' },
+      { type: "blurText" },
+    );
+    expect(displayedPathData(s)).toBe("M9 9 L1 1");
+    s = run(s, { type: "undo" });
+    expect(displayedPathData(s)).toBe("M0 0 L5 5");
+    s = run(s, { type: "undo" });
+    expect(displayedPathData(s)).toBe("M0 0");
+  });
+});

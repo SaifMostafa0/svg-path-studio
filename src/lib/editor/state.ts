@@ -112,7 +112,9 @@ const snapIf = (s: EditorState, p: Point) => (s.settings.snap ? snapPoint(p, s.s
 /** Applies a recorded (undoable) change and drops any text draft. */
 function apply(state: EditorState, doc: Doc): EditorState {
   if (doc.model === state.history.present.model && doc.selection === state.history.present.selection) return state;
-  return { ...state, history: record(state.history, doc), draft: null, draftError: null };
+  // Close any open gesture (e.g. a typing session) first so undo order stays chronological.
+  const history = state.gestureBase ? commit(state.history, state.gestureBase) : state.history;
+  return { ...state, history: record(history, doc), draft: null, draftError: null, gestureBase: null };
 }
 
 /** Applies a transient change (mid-gesture) without an undo step. */

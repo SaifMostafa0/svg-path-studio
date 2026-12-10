@@ -39,6 +39,7 @@ export default function PathEditor() {
   const [cursor, setCursor] = useState<Point | null>(null);
 
   const { model, selection } = state.history.present;
+  const hasSelection = selection !== null;
 
   // Fit the artboard into the canvas the first time we learn its size.
   const onSizeChange = useCallback((next: Size) => {
@@ -75,14 +76,17 @@ export default function PathEditor() {
       }
       if (mod || e.altKey) return;
 
+      // Buttons, switches, sliders and pickers keep their native Space/arrow behaviour.
+      const onControl = e.target instanceof HTMLButtonElement || e.target instanceof HTMLInputElement;
+
       if (e.key === " ") {
-        // Space is reserved for activating buttons; elsewhere it arms panning.
-        if (e.target instanceof HTMLButtonElement) return;
+        if (onControl) return;
         e.preventDefault();
         setSpaceHeld(true);
         return;
       }
       if (e.key === "Delete" || e.key === "Backspace") {
+        if (!hasSelection) return;
         e.preventDefault();
         dispatch({ type: "deleteSelected" });
         return;
@@ -100,7 +104,7 @@ export default function PathEditor() {
         ArrowDown: [0, step],
       };
       if (e.key in arrows) {
-        if (e.target instanceof HTMLButtonElement && e.target.getAttribute("role") === "radio") return;
+        if (onControl || !hasSelection) return;
         e.preventDefault();
         const [dx, dy] = arrows[e.key];
         dispatch({ type: "nudge", dx, dy });
@@ -130,7 +134,7 @@ export default function PathEditor() {
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onBlur);
     };
-  }, [state.settings.snap, size]);
+  }, [state.settings.snap, size, hasSelection]);
 
   const zoomBy = (factor: number) =>
     setView((v) => (v ? zoomAt(v, { x: size.width / 2, y: size.height / 2 }, factor) : v));

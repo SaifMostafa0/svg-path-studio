@@ -271,6 +271,7 @@ export function Canvas({ doc, settings, dispatch, view, size, onViewChange, onSi
           <g
             className="cursor-move"
             onPointerDown={(e) => onHandleDown(e, h.ref, h.point)}
+            data-testid="handle"
             aria-hidden="true"
           >
             <circle cx={h.point.x} cy={h.point.y} r={12 * u} fill="transparent" />

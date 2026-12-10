@@ -98,3 +98,52 @@ test("dragging a point is one undo step, and dragging empty canvas pans instead 
   await expect(page.locator("[data-anchor]")).toHaveCount(2);
   await expect(pathData(page)).toHaveValue("M100 100 L300 100");
 });
+
+test("handles, zoom, space-pan and form controls behave", async ({ page }) => {
+  await page.getByRole("button", { name: /^Heart/ }).click();
+  const before = await pathData(page).inputValue();
+
+  // Dragging a Bézier handle reshapes the curve as a single undo step.
+  await page.locator('[data-anchor="0:1"]').click();
+  const handle = page.getByTestId("handle").first();
+  const h = (await handle.boundingBox())!;
+  await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(h.x + 60, h.y + 30, { steps: 6 });
+  await page.mouse.up();
+  await expect(pathData(page)).not.toHaveValue(before);
+  await page.keyboard.press("Control+z");
+  await expect(pathData(page)).toHaveValue(before);
+
+  // The wheel zooms around the cursor.
+  const zoom = page.getByLabel("Zoom level");
+  const zoomBefore = await zoom.textContent();
+  const canvas = (await page.getByRole("application").boundingBox())!;
+  await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + canvas.height / 2);
+  await page.mouse.wheel(0, -400);
+  await expect(zoom).not.toHaveText(zoomBefore!);
+
+  // Space-drag pans without adding points.
+  const count = await page.locator("[data-anchor]").count();
+  await page.keyboard.down("Space");
+  await page.mouse.move(canvas.x + 40, canvas.y + 40);
+  await page.mouse.down();
+  await page.mouse.move(canvas.x + 50, canvas.y + 45);
+  await page.mouse.up();
+  await page.keyboard.up("Space");
+  await expect(page.locator("[data-anchor]")).toHaveCount(count);
+  await expect(pathData(page)).toHaveValue(before);
+
+  // Arrow keys and Space keep working on native controls.
+  const slider = page.getByRole("slider", { name: "Stroke width" });
+  const width = Number(await slider.inputValue());
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(slider).toHaveValue(String(width + 0.5));
+  const closed = page.getByRole("switch", { name: /Closed path/ });
+  await expect(closed).toBeChecked();
+  await closed.focus();
+  await page.keyboard.press("Space");
+  await expect(closed).not.toBeChecked();
+  await expect(pathData(page)).not.toHaveValue(/Z$/);
+});

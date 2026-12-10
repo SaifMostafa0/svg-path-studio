@@ -56,7 +56,7 @@ Smaller decisions:
 
 ## Running locally
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 22.12 or newer (the app itself runs on 20.9+, but the Vitest 5 toolchain needs 22.12+).
 
 ```bash
 npm install
@@ -73,7 +73,7 @@ npm run typecheck    # tsc --noEmit, strict mode
 npm run build        # production build
 ```
 
-The unit tests cover malformed input (every error path returns a positioned message rather than throwing), relative-to-absolute conversion including `S`/`T` reflection rules, parse → serialize → parse round trips, rounding edge cases, every model edit, undo coalescing and storage corruption. The Playwright suite draws a path by clicking, nudges with the keyboard, undoes and redoes, drags a point, pans, edits the text with an invalid intermediate state, and checks persistence across a reload.
+The unit tests cover malformed input (every error path returns a positioned message rather than throwing), relative-to-absolute conversion including `S`/`T` reflection rules, parse → serialize → parse round trips, rounding edge cases, every model edit, undo coalescing and storage corruption. The Playwright suite draws a path by clicking, nudges with the keyboard, undoes and redoes, drags a point and a control handle, zooms with the wheel, pans by dragging and with Space, edits the text with an invalid intermediate state, checks that sliders and switches keep their native keys, and checks persistence across a reload.
 
 To refresh the README screenshot, start the production server and run `npm run screenshot http://localhost:3000`.
 
